@@ -28,3 +28,37 @@ next-env.d.ts
 
 #text
 *.txt
+
+# archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# temp files
+*.tmp
+*.tmp.js
+*.temp
+*.bak
+*.swp
+*~
+
+# os
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# caches
+.turbo/
+.swc/
+.eslintcache
+.cache/
+coverage/
+*.pem

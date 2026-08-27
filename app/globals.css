@@ -2,43 +2,152 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Design tokens.
+
+  Accent is locked to one hue for the entire site (lime, hue 78). It is the only
+  accent colour used anywhere. Light mode drops the lightness so accent-on-paper
+  still clears WCAG AA as text.
+
+  Radius system is locked too:
+    panels / cards / media frames -> rounded-2xl
+    media inside a panel          -> rounded-xl
+    buttons / pills / tags        -> rounded-full
+*/
+
 @layer base {
   :root {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 3%;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 3%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 84 100% 44%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 9%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 63%;
-    --accent: 84 100% 44%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 84 100% 44%;
-    --radius: 0.5rem;
+    --background: 60 9% 97%;
+    --foreground: 240 8% 9%;
+    --surface: 0 0% 100%;
+    --surface-2: 60 6% 93%;
+    --subtle: 240 4% 40%;
+    --border: 240 6% 86%;
+    /* Hairlines are decorative; anything you can click gets the stronger line
+       so its boundary clears the 3:1 non-text contrast minimum. */
+    --border-strong: 240 6% 55%;
+    --accent: 78 65% 26%;
+    --accent-foreground: 60 20% 98%;
+    --accent-soft: 78 45% 90%;
+    --ring: 78 65% 32%;
+    --grid-line: 240 8% 9%;
+    --grid-alpha: 0.05;
+  }
+
+  .dark {
+    --background: 240 6% 5%;
+    --foreground: 60 6% 96%;
+    --surface: 240 6% 8%;
+    --surface-2: 240 5% 11%;
+    --subtle: 240 5% 58%;
+    --border: 240 5% 17%;
+    --border-strong: 240 5% 40%;
+    --accent: 78 84% 62%;
+    --accent-foreground: 78 50% 7%;
+    --accent-soft: 78 38% 10%;
+    --ring: 78 84% 62%;
+    --grid-line: 60 6% 96%;
+    --grid-alpha: 0.055;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
   }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-.bg-grid {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 20px 20px;
+@layer components {
+  /* Faint blueprint grid, sits behind everything. */
+  .bg-grid {
+    background-image: linear-gradient(
+        to right,
+        hsl(var(--grid-line) / var(--grid-alpha)) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        hsl(var(--grid-line) / var(--grid-alpha)) 1px,
+        transparent 1px
+      );
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 20%, transparent 80%);
+  }
+
+  /* Film grain. Fixed + pointer-events-none so it never repaints on scroll. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  }
+
+  .hairline {
+    background-image: linear-gradient(
+      to right,
+      transparent,
+      hsl(var(--border)) 12%,
+      hsl(var(--border)) 88%,
+      transparent
+    );
+  }
+
+  /* Marquee track. Duplicated content inside, so -50% is a seamless loop. */
+  .marquee-track {
+    animation: marquee 46s linear infinite;
+  }
+
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
 }
 
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
